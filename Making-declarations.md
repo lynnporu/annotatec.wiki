@@ -12,12 +12,13 @@ All declarations consists of **units**, which is some keyword (like `@member`) w
 
 Following declaration types are supported: functions, structs, enums, flags, variables, typedefs.
 
-### Functions declaration
+### `@function` declaration
 
 This declaration defines a function placed. It supports the following **singular** units:
-* `@return <return_type>`: defines return type of the function.
+* `@return <return type>`: defines return type of the function.
+
 **Plural** units:
-* `@argument <argument_type>`: defines type of the single argument. All arguments should be placed in the same order they appear in C function declaration.
+* `@argument <argument type>` _(optional)_: defines type of the single argument. All arguments should be placed in the same order they appear in C function declaration.
 
 Declaration example:
 ```c
@@ -31,14 +32,14 @@ long function_name(int number, char character);
 
 Declared functions can be accessed from the `Loader` instance by its name. Example:
 ```python
-loader = annotatec.Loader("lib.so", ["source1.h"])
-loader.function_name(int_variable, char_variable)
+lib = annotatec.Loader("lib.so", ["source1.h"])
+lib.function_name(int_variable, char_variable)
 ````
 
-### Structures declaration
+### `@struct` declaration
 
 This declaration defines a structure and its members as a type. Only one **plural** unit are available:
-* `@member <member_type> <member_name>`: defines type and name of the structure's member.
+* `@member <member type> <member name>`: defines type and name of the structure's member.
 
 Declaration example:
 ```c
@@ -51,7 +52,7 @@ typedef struct {int number, char character} my_structure_t;
 
 Declared struct can be used as a type. Example:
 ```python
-inited_struct = loader.my_structure(
+inited_struct = lib.my_structure(
     0,    # int number
     'a'   # char character
 )
@@ -67,5 +68,48 @@ void take_struct(my_structure_t *struct) { ; }
 ```
 This function can be called by
 ```python
-loader.take_struct(ctypes.pointer(inited_struct))
+lib.take_struct(ctypes.pointer(inited_struct))
+```
+
+### `@enum` declaration
+
+This declaration allows you to use `enum` objects in your Python. **Singluar** units:
+* `@type <enum type>` _(optional)_: enumerators is usually `int`. But just in case you need different type, your enumerator value can be casted to anything you need.
+
+**Plural** units:
+* `@member <name> <value>`: defines a single enumerator. `<value>` can be anything executable to number. For example: `5`, `0b001`, `(1 << 3)` or `0xA`. If you need to use spaces, be sure your value is bracket-enclosed (e.g. `(1 + 2)`).
+
+Consider the following code:
+```c
+/* @enum mode
+ * @member mode1                        1
+ * @member mode3_long_name              3
+ * @member mode8_complicated_expression (1 << (3 ^ 5))
+ */
+typedef enum {
+    mode1                        = 1,
+    mode3_long_name              = 3,
+    mode8_complicated_expression = (1 << (3 ^ 5))
+} mode_t;
+
+/* @function enum_function
+ * @return int
+ * @argument mode
+ */
+int enum_function(mode_t mode) {
+    if (mode == mode1)                        return 10;
+    else
+    if (mode == mode3_long_name)              return 30;
+    else
+    if (mode == mode8_complicated_expression) return 80;
+}
+```
+
+When compiled into dynamic library and parsed with annotatec, it can be used like this:
+```python
+lib.enum_function(lib.mode.mode1)  # 10
+lib.enum_function(
+    lib.mode.mode3_long_name)  # 30
+lib.enum_function(
+    lib.mode.mode8_complicated_expression)  # 80
 ```
