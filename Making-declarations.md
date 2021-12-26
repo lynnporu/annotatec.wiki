@@ -113,3 +113,62 @@ lib.enum_function(
 lib.enum_function(
     lib.mode.mode8_complicated_expression)  # 80
 ```
+
+### `@flags` declaration
+
+Flags can combine several options (mostly boolean ones) inside one variable. Flags can be combined using _OR_ operator (`|`) or addition (`+`): `flag1 | flag2`, `flag1 + flag2`.
+
+Imagine you're making some function which opens an Internet connection and may take the following options:
+* `RETRY_ON_ERROR`: if turned on, connect attemption will be made several times,
+* `RECONNECT_ON_ERROR`: if turned on, connection will be reestablished in case of disconnection,
+* `USE_SECURE`: if turned on, some sort of secure connection will be used.
+
+In order to encage states of these options into one variable, their values should not overlap at the bit-level (just like in [bitmask](https://en.wikipedia.org/wiki/Mask_(computing))).
+
+**Singular** units:
+* `@type <type name>`: defines type used for flag variable.
+
+**Plural** units:
+* `@member <flag name> <flag value>`: defines name and the value of the flag. `<flag value>` can be something executable just like in the [[@enum|Making-declarations#enum-declaration]] declaration.
+
+Consider the following code:
+
+```c
+/* @flags connection_mode
+ * @member RETRY_ON_ERROR
+ * @member RECONNECT_ON_ERROR
+ * @member USE_SECURE
+ */
+typedef char connection_mode_t;
+const connection_mode_t RETRY_ON_ERROR     = (1 << 0);
+const connection_mode_t RECONNECT_ON_ERROR = (1 << 1);
+const connection_mode_t USE_SECURE         = (1 << 2);
+
+/* @enum connection_result
+ * @member CONNECTION_OK   1
+ * @member CONNECTION_FAIL 2
+ */
+typedef enum {OK = 1, FAIL = 2} connection_result_t;
+
+/* @function connect
+ * @return connection_result
+ * @argument connection_mode
+ */
+connection_result_t connect(connection_mode_t mode) {
+    // ... do some logic
+    return fail ? FAIL : OK;
+}
+```
+
+It can be used in the Python wrapper like so:
+```python
+result = lib.connect(
+    lib.connection_mode.RETRY_ON_ERROR | ilb.connection_mode.USE_SECURE)
+
+if result == lib.connection_result.OK:
+    print("success!")
+elif result == lib.connection_result.FAIL:
+    print("fail!")
+else:
+    print("I saw an UFO")
+```
