@@ -22,8 +22,50 @@ This declaration defines a function placed. It supports the following **singular
 Declaration example:
 ```c
 /* @function function_name
- * @return return_type
- * @argument argument1_type
- * @argument argument2_type
+ * @return long
+ * @argument int
+ * @argument char
  */
+long function_name(int number, char character);
+```
+
+Declared functions can be accessed from the `Loader` instance by its name. Example:
+```python
+loader = annotatec.Loader("lib.so", ["source1.h"])
+loader.function_name(int_variable, char_variable)
+````
+
+### Structures declaration
+
+This declaration defines a structure and its members as a type. Only one **plural** unit are available:
+* `@member <member_type> <member_name>`: defines type and name of the structure's member.
+
+Declaration example:
+```c
+/* @struct my_structure
+ * @member int number
+ * @member char character
+ */
+typedef struct {int number, char character} my_structure_t;
+```
+
+Declared struct can be used as a type. Example:
+```python
+inited_struct = loader.my_structure(
+    0,    # int number
+    'a'   # char character
+)
+```
+
+Now this object can be passed to any function which takes such structure. For example, you have:
+```c
+/* @function take_struct
+ * @return void
+ * @argument my_structure
+ */
+void take_struct(my_structure_t *struct) { ; }
+```
+This function can be called by
+```python
+loader.take_struct(ctypes.pointer(inited_struct))
 ```
