@@ -210,8 +210,53 @@ void reset_error(void) {
 The code above introduces a variable which can store the code of the last error happened. It can be accessed from Python like so:
 ```python
 print(lib.ERROR_LEVEL)  # can be anything
-lib.do_something()      # this function change the value of ERROR_LEVEL
+lib.do_something()      # this function change the
+                        # value of ERROR_LEVEL
 print(lib.ERROR_LEVEL)  # "0" or "1" will be printed
 lib.reset_error()       # reset ERROR_LEVEL to 0
 print(lib.ERROR_LEVEL)  # "0" will be printed
+```
+
+By the way, such implementation is good to combine with [[@enum|Making-declarations#enum-declaration]]. For example:
+```c
+/* @enum error
+ * @member ok     0
+ * @member error1 1
+ * @member error2 2
+ */
+typedef enum {OK = 0, ERROR1 = 1, ERROR2 = 2} error_t;
+/* @variable ERROR_LEVEL
+ * @type error
+ */
+error_t ERROR_LEVEL = OK;
+```
+
+### `@typedef` declaration
+
+Such declaration allows you to create an alias for the type. Only one **singular** unit is allowed:
+* `@from_type <type name>`
+
+Consider the following C code:
+```c
+/* @typedef some_other_type
+ * @from_type int
+ */
+typedef int some_other_type;
+```
+
+Such declaration allows you to use `some_other_type` literal in other declarations:
+```c
+/* @function some_function
+ * @return some_other_type
+ * @argument some_other_type
+ */
+some_other_type some_function(some_other_type);
+```
+
+Now your type `some_other_type` is compatible with `int`, so you shouldn't cast your number to `some_other_type` before passing to the function which accepts it. But anyway, it can be done just for fun :smile:
+
+```python
+variable = lib.some_other_type(5)
+lib.some_function(variable)  # but lib.some_function(5)
+                             # will be fine as well
 ```
