@@ -1,3 +1,5 @@
+Declaration is a single source of information about things included into your library.
+
 ## How to make declarations?
 
 You should enclose your declarations in `/* */` code block. Ideal declaration looks like this:
