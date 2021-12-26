@@ -131,7 +131,7 @@ In order to encage states of these options into one variable, their values shoul
 **Plural** units:
 * `@member <flag name> <flag value>`: defines name and the value of the flag. `<flag value>` can be something executable just like in the [[@enum|Making-declarations#enum-declaration]] declaration.
 
-Consider the following code:
+Consider the following C code:
 
 ```c
 /* @flags connection_mode
@@ -171,4 +171,47 @@ elif result == lib.connection_result.FAIL:
     print("fail!")
 else:
     print("I saw an UFO")
+```
+
+### `@variable` declaration
+
+This declaration allows you to use global variables defined in the dynamic library. The only unit available is **singular**:
+* `@type <variable type>`: defines type of the variable.
+
+Consider the following example. `lib.h`
+```c
+/* @variable ERROR_LEVEL
+ * @type int
+ */
+extern int ERROR_LEVEL;
+```
+
+`lib.c` source:
+```c
+int ERROR_LEVEL = 0;
+
+/* @function do_something
+ * @return void
+ */
+void do_something(void) {
+    // ...some logic
+    if (fail) ERROR_LEVEL = 1;
+    else      ERROR_LEVEL = 0;
+}
+
+/* @function reset_error
+ * @return void
+ */
+void reset_error(void) {
+    ERROR_LEVEL = 0;
+}
+```
+
+The code above introduces a variable which can store the code of the last error happened. It can be accessed from Python like so:
+```python
+print(lib.ERROR_LEVEL)  # can be anything
+lib.do_something()      # this function change the value of ERROR_LEVEL
+print(lib.ERROR_LEVEL)  # "0" or "1" will be printed
+lib.reset_error()       # reset ERROR_LEVEL to 0
+print(lib.ERROR_LEVEL)  # "0" will be printed
 ```
